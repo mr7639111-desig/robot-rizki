@@ -23,6 +23,10 @@ class PID:
         error = setpoint - measurement
 
         self.integral += error * dt
+                # Anti-windup: batasi integral agar suku I tidak melebihi batas keluaran
+        if self.ki > 0:
+            self.integral = max(self.out_min / self.ki,
+                                min(self.out_max / self.ki, self.integral))
         derivative = (error - self.prev_error) / dt if dt > 0 else 0.0
         self.prev_error = error
 
